@@ -1,0 +1,114 @@
+<!--
+Select Dimensions template
+1. Progress bar indicating the dimension selection step.
+2. Guidance text on choosing applicable dimensions.
+3. List or table of dimensions with selection controls.
+4. Actions to proceed with selected dimensions.
+
+Bindings and events:
+- `dimensionsList` provides available options.
+- `selectedDimensions` captures current selection.
+- `(click)` handlers toggle selection and navigate.
+
+Selection notes:
+- At least one dimension must be selected to continue.
+- Previously selected dimensions are pre-checked on load.
+- Each dimension offers an info dialog with description text.
+-->
+<!--
+Select Dimensions template map
+1. Progress bar and header.
+2. Instruction text and selection hints.
+3. Checkbox list of dimensions.
+4. Navigation actions (Back/Next).
+-->
+<eui-page>
+    <!-- Page header showing the section title -->
+    <eui-page-header label="Incompatibility Assessment Configuration"></eui-page-header>
+
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Main page content container, flex display with vertical alignment -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Progress bar component indicating current step -->
+            <app-progress-bar [currentStepName]="'Assessment Configuration'"></app-progress-bar>
+        </div>
+
+        <div class="col-11">
+            <!-- Back navigation button -->
+            <button euiButton euiSecondary (click)="onNavigateBack()" class="eui-u-mb-m">
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <div class="container col-md-12">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Card container for dimension selection -->
+                        <!--
+                        Dimensions selection guidance:
+                        - Choose the dimensions relevant to the assessment.
+                        - Structural/Behavioural/Governance are the core set.
+                        - Use the info buttons for short descriptions.
+                        - Selections are stored in session storage.
+                        - Returning to this page restores previous choices.
+                        -->
+                        <eui-card>
+                            <eui-card-header>
+                                <eui-card-header-title>
+                                    Dimension selection
+                                </eui-card-header-title>
+                            </eui-card-header>
+
+                            <eui-card-content>
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <!-- Instruction for the user -->
+                                            <p>Please select the dimensions that you want to assess</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- List of dimensions dynamically rendered from dimensionList -->
+                                    <div *ngFor="let dimension of dimensionList" class="dimensionListContainer">
+                                        <label [for]="dimension.id" class="viewListContainer">
+                                            <!-- Checkbox to select each dimension -->
+                                            <input type="checkbox" euiInputCheckBox [id]="dimension.id" [value]="dimension.name" [(ngModel)]="dimension.checked"/>
+                                            <div class="dimensionContainer">
+                                                <!-- Dimension name and description -->
+                                                <label euiLabel [for]="dimension.id" class="dimensionName">
+                                                    <strong>{{dimension.name}}</strong>
+                                                </label>
+                                                <label euiLabel [for]="dimension.id" class="dimensionDescription">
+                                                    {{dimension.shortDescription}}
+                                                </label>
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <br />
+                                </div>
+
+                                <!-- Footer with Next button -->
+                                <eui-card-footer>
+                                    <eui-card-footer-action-buttons>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <!-- Next button enabled only if at least one dimension is selected -->
+                                                <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="setData()" [disabled]="!checkDimensions()"> 
+                                                    Next 
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </eui-card-footer-action-buttons>
+                                </eui-card-footer>
+
+                            </eui-card-content>
+                        </eui-card>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </eui-page-content>
+</eui-page>

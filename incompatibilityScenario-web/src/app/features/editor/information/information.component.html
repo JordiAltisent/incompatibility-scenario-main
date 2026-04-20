@@ -1,0 +1,243 @@
+<!--
+Environment information template outline
+1. Progress bar for the workflow step.
+2. Navigation controls and SBB explanation link.
+3. Main card with RIE details and import actions.
+4. Form fields for RIE name and description.
+5. Upload controls for current and candidate SBB XML files.
+6. Two tables showing parsed SBBs and specifications.
+
+Bindings and events:
+- `checkoutForm` drives required RIE inputs.
+- `uploadPreviousAssesment($event)` imports prior JSON.
+- `changeRie($event)` parses current environment SBBs.
+- `changeCandidate($event)` parses candidate environment SBBs.
+- `onNavigateBack()`, `onNavigateManual()`, `onSendForm()` handle navigation.
+
+Display logic:
+- `isTable1Visible` and `isTable2Visible` toggle table visibility.
+-->
+<!--
+Information template map
+1. Progress bar and header.
+2. Upload section for XML environment files.
+3. Manual entry link and guidance text.
+4. Navigation actions to proceed or go back.
+-->
+<eui-page>
+    <!-- Main EUI page container -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Page content is a flex container to center content vertically -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Top row for progress bar -->
+            <!-- Shows the current step of the workflow: "Environment Information" -->
+            <app-progress-bar [currentStepName]="'Environment Information'"></app-progress-bar>
+        </div>
+
+        <div class="col-11">
+            <!-- Back button for navigation to the previous step/component -->
+            <button euiButton euiSecondary (click)="onNavigateBack()" class="eui-u-mb-m">
+                <!-- Back arrow icon -->
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <!-- Introductory paragraph explaining the purpose of the section -->
+            <p>
+                This section provides a comparative analysis of the 
+                <!-- Help button explaining Solution Building Blocks (SBB) -->
+                <button
+                    type="button"
+                    class="eui-u-cursor-help"
+                    (click)="popUpSBBInfo()"
+                    (keydown.enter)="popUpSBBInfo()"
+                    (keydown.space)="popUpSBBInfo()"
+                    aria-haspopup="dialog"
+                    style="margin-left: 5px; color: blue; background: none; border: none; padding: 0; cursor: help; font: inherit;">
+                    Solution Building Blocks (SBB)
+                </button>
+                between the existing environment and the new candidate environment.
+                The SBBs are extracted from Archimate XML files, providing a detailed view of components and their relationships.
+            </p>
+        </div>
+
+        <!--
+        Form guidance:
+        - RIE Name identifies the reference environment.
+        - RIE Description captures the context for the assessment.
+        - Both fields are required to proceed.
+
+        File inputs:
+        - "Import Assessment" accepts a JSON export of a prior run.
+        - "Upload RIE SBB" expects an Archimate XML file.
+        - "Upload Candidate SBB" expects an Archimate XML file.
+
+        Table semantics:
+        - Table 1 lists current environment SBBs.
+        - Table 2 lists candidate environment SBBs.
+        - Each row pairs an SBB with its specification.
+        - Candidate rows may show the derived new specification.
+
+        Navigation:
+        - "Manual entry" routes to the manual data screen.
+        - "Next" continues to the starting step once data is ready.
+        -->
+        <div class="col-11">
+            <div class="container col-md-12">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Main card containing all environment information -->
+                        <eui-card>
+                            <eui-card-header>
+                                <eui-card-header-title>
+                                    Information about the environment
+                                </eui-card-header-title>
+
+                                <eui-card-header-right-content>
+                                    <!-- File input to import a previous assessment JSON -->
+                                    <input #importInput hidden="true" onClick="this.value=null" (change)="uploadPreviousAssesment($event)" type="file" />
+                                    <button euiButton euiPrimary (click)="importInput.click()" euiTooltip="Import a file to continue with previous assessment in JSON format.">
+                                        Import Assessment
+                                    </button>
+                                </eui-card-header-right-content>
+                            </eui-card-header>
+
+                            <eui-card-content>
+                                <!-- Introductory instructions for filling the environment info -->
+                                <div class="row">
+                                    <p>Before starting the assessment, please describe your environment using the following fields:</p>
+                                </div>
+
+                                <!-- Reference Interoperability Environment section -->
+                                <div class="row">
+                                    <p><strong>Reference Interoperability Environment *:</strong></p>
+                                </div>
+
+                                <!--
+                                Form field notes:
+                                - `rieName` is used in reports and exports.
+                                - `rieDescription` provides context for reviewers.
+                                - Both fields are persisted to session storage.
+                                - The form is reused if the user navigates back.
+                                -->
+                                <!-- Form group for reference environment information -->
+                                <form [formGroup]="checkoutForm">
+                                    <div class="row" style="margin-bottom: 10px;">
+                                        <div class="col-12">
+                                            <div euiInputGroup>
+                                                <!-- Input for environment name -->
+                                                <label euiLabel for="rieName">Name of the Reference Interoperability Environment *</label>
+                                                <input euiInputText id="rieName" formControlName="rieName" value="" placeholder="Type your name here" required/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div euiInputGroup>
+                                                <!-- Input for environment description -->
+                                                <label euiLabel for="rieDescription">Description of the Reference Interoperability Environment *</label>
+                                                <input euiInputText id="rieDescription" formControlName="rieDescription" value="" placeholder="Type your description here" required/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+
+                                <!-- Options for manual creation or uploading AS-IS environment -->
+                                <div class="row">
+                                    <div class="col-6">
+                                        <!-- Option 1: Create assessment manually -->
+                                        <p><strong>Create the assessment manually</strong></p>
+                                        <p>Click the button to start creating the assessment manually.</p>
+                                        <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="onNavigateManual()" [disabled]="checkoutForm.invalid">
+                                            Create assessment
+                                        </button>
+                                    </div>
+
+                                    <div class="col-6">
+                                        <!-- Option 2: Upload existing environment (AS-IS) -->
+                                        <p><strong>Current environment with existing specifications</strong> (AS-IS environment)</p>
+                                        <p>Upload your Reference Interoperability Environment in Archimate XML format:</p>
+                                        <input #rieInput hidden="true" onClick="this.value=null" (change)="changeRie($event)" type="file" />
+                                        <button euiButton class="eui-u-mr-s eui-u-mb-s" euiSecondary (click)="rieInput.click()">
+                                            Select file to upload
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- AS-IS environment table -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <table myTable1 euiTableV2 euiTableResponsive isTableFixedLayout [data]="dataSource1" *ngIf="this.isTable1Visible">
+                                            <!-- Table header -->
+                                            <ng-template euiTemplate="header">
+                                                <tr>
+                                                    <th class="eui-u-text-center">SBB</th>
+                                                    <th class="eui-u-text-center">Existing specifications</th>
+                                                </tr>
+                                            </ng-template>
+
+                                            <!-- Table body: list of SBBs and existing specifications -->
+                                            <ng-template let-row euiTemplate="body">
+                                                <tr>
+                                                    <td class="eui-u-text-center" data-col-label="SBB">{{ row.sbb }}</td>
+                                                    <td class="eui-u-text-center" data-col-label="Existing specifications">{{ row.specification }}</td>
+                                                </tr>
+                                            </ng-template>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Candidate new specification upload -->
+                                <div class="row" *ngIf="this.isTable1Visible" style="margin-top: 10px;">
+                                    <p><strong>Candidate new specification:</strong></p>
+                                    <p>Upload your candidate specification in Archimate XML format to compare with the AS-IS environment:</p>
+                                    <div class="col-2">
+                                        <input #candidateInput hidden="true" onClick="this.value=null" (change)="changeCandidate($event)" type="file" />
+                                        <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="candidateInput.click()">
+                                            Select file to upload
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- TO-BE environment table (after candidate specification is added) -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <table myTable2 euiTableV2 euiTableResponsive isTableFixedLayout [data]="dataSource2" *ngIf="this.isTable2Visible">
+                                            <!-- Table header -->
+                                            <ng-template euiTemplate="header">
+                                                <tr>
+                                                    <th class="eui-u-text-center">SBB</th>
+                                                    <th class="eui-u-text-center">Existing specifications</th>
+                                                    <th class="eui-u-text-center">New candidate specification</th>
+                                                </tr>
+                                            </ng-template>
+
+                                            <!-- Table body: show comparison of AS-IS vs TO-BE -->
+                                            <ng-template let-row euiTemplate="body">
+                                                <tr>
+                                                    <td class="eui-u-text-center" data-col-label="SBB">{{ row.sbb }}</td>
+                                                    <td class="eui-u-text-center" data-col-label="Existing specifications">{{ row.specification }}</td>
+                                                    <td class="eui-u-text-center" data-col-label="New candidate specification">{{ row.newSpecification }}</td>
+                                                </tr>
+                                            </ng-template>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Next button to proceed to the next step in the workflow -->
+                                <div class="row" *ngIf="this.isTable2Visible" style="margin-top: 10px;">
+                                    <div class="col-6">
+                                        <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="onSendForm()" [disabled]="checkoutForm.invalid">Next</button>
+                                    </div>
+                                </div>
+
+                            </eui-card-content>
+                        </eui-card>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </eui-page-content>
+</eui-page>

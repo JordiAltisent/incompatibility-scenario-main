@@ -1,0 +1,113 @@
+<!--
+Select Views template
+1. Progress bar indicating the selection step.
+2. Intro text explaining what views represent.
+3. Multi-select list or table of available views.
+4. Actions to proceed with selected views.
+
+Bindings and events:
+- `viewsList` provides available options.
+- `selectedViews` captures current selection.
+- `(click)` handlers add/remove selections and navigate.
+
+Selection notes:
+- At least one view must be selected to continue.
+- Previously selected views are pre-checked on load.
+- Each view offers an info dialog with description text.
+-->
+<!--
+Select Views template map
+1. Progress bar and header.
+2. Instruction text and validation messaging.
+3. Checkbox list of interoperability views.
+4. Navigation actions (Back/Next).
+-->
+<eui-page>
+    <!-- Page header indicating the current step -->
+    <eui-page-header label="Incompatibility Assessment Configuration"></eui-page-header>
+
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Main page content container with flex layout and vertical centering -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Progress bar showing the current step in the workflow -->
+            <app-progress-bar [currentStepName]="'Assessment Configuration'"></app-progress-bar>
+        </div>
+
+        <div class="col-11">
+            <!-- Back button to navigate to the previous step -->
+            <button euiButton euiSecondary (click)="onNavigateBack()" class="eui-u-mb-m">
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <div class="container col-md-12">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Card container for views selection -->
+                        <!--
+                        Views selection guidance:
+                        - Choose the views that best represent the assessment scope.
+                        - Legal/Organisational/Semantic/Technical views are common.
+                        - Use the info buttons to read each view description.
+                        - Selections are stored in session storage.
+                        - Returning to this page restores previous choices.
+                        -->
+                        <eui-card>
+                            <eui-card-header>
+                                <eui-card-header-title>
+                                    Views selection
+                                </eui-card-header-title>
+                            </eui-card-header>
+
+                            <eui-card-content>
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <!-- Instruction for the user -->
+                                            <p>Please select the views that you want to assess</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dynamic list of views with checkboxes -->
+                                    <div *ngFor="let view of interoperabilityList" class="viewContainer">
+                                        <label [for]="view.id" class="viewListContainer">
+                                            <!-- Checkbox to select the view -->
+                                            <input
+                                                type="checkbox"
+                                                euiInputCheckBox
+                                                [id]="view.id"
+                                                [value]="view.name"
+                                                [(ngModel)]="view.checked"
+                                            />
+
+                                            <!-- Display view name and short description -->
+                                            <div class="viewContainer">
+                                                <strong class="viewName">{{ view.name }}</strong>
+                                                <span class="viewDescription">{{ view.shortDescription }}</span>
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <br />
+
+                                    <!-- Footer with Next button -->
+                                    <eui-card-footer>
+                                        <eui-card-footer-action-buttons>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <!-- Next button enabled only if at least one view is selected -->
+                                                    <button euiButton euiPrimary (click)="setData()" [disabled]="!checkViews()">Next</button>
+                                                </div>
+                                            </div>
+                                        </eui-card-footer-action-buttons>
+                                    </eui-card-footer>
+                                </div>
+                            </eui-card-content>
+                        </eui-card>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </eui-page-content>
+</eui-page>

@@ -1,0 +1,17 @@
+.viewListContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.viewContainer {
+    display: flex;
+    flex-direction: column;
+    justify-items: center;
+    gap: 10px;
+}
+
+.viewName {
+    font-size: large;
+}

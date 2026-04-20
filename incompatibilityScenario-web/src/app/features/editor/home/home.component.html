@@ -1,0 +1,109 @@
+<!--
+Home template
+1. Landing copy describing the incompatibility assessment.
+2. Primary call-to-action to start a new assessment.
+3. Secondary actions (if present) for comparison or imports.
+
+Bindings and events:
+- `(click)` handlers route to the first step of the wizard.
+-->
+<!--
+Home template map
+1. Intro copy and action buttons.
+2. Start new assessment flow.
+3. Compare assessments flow.
+-->
+<eui-page>
+    <!-- Main page container using EUI's page layout -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Content area with flex display and vertical centering -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Progress bar container showing the current step -->
+            <app-progress-bar [currentStepName]="'Home'"></app-progress-bar>
+        </div>
+
+        <!-- CAMSS logo or illustrative image -->
+        <img src="../../../../assets/CAMSS INCOMPATIBILITY SCENARIO.png" alt="Logo CAMSS" width="200" height="186">
+
+        <div class="row col-11">
+            <!-- Introduction section -->
+            <!--
+            Home page notes:
+            - The text below provides context for CAMSS and this scenario.
+            - This screen intentionally avoids inputs to reduce friction.
+            - The primary action starts a new assessment workflow.
+            - The secondary action loads comparison mode.
+            - Users can return here at any point without losing progress.
+            -->
+            <!-- Note: Keep this copy aligned with the official CAMSS guidance. -->
+            <h3 style="padding: 0">What is CAMSS?</h3>
+            <p class="eui-u-mb-xl" style="padding: 0; text-align: justify;">
+                CAMSS is the European guide for assessing and selecting standards and specifications for an eGovernment project, a reference when building an architecture and an enabler for justifying the choice of standards and specifications in terms of interoperability needs and requirements...
+            </p>
+
+            <h3 style="padding: 0">What is the CAMSS Incompatibility Scenario:</h3>
+            <p style="padding: 0; text-align: justify;">
+                <!-- Explanation of the purpose of the CAMSS incompatibility scenario -->
+                The goal of the CAMSS incompatibility scenario is to check whether the integration of a specification/standard in an existing environment...
+            </p>
+            <p style="padding: 0; text-align: justify;">
+                <!-- Notes on usage and flexibility of environment formalization -->
+                Note that to ease the usage of the scenario, the realisation and formalisation of your environment is not impacting the usage of this tool...
+            </p>
+
+            <p class="eui-u-mt-xl" style="padding: 0">
+                <!-- Instruction for choosing the next action -->
+                The incompatibility scenario allows us to assess the incompatibility level of specifications, but also to compare different incompatibility assessments...
+            </p>
+
+            <div class="row eui-u-mb-xl">
+                <!-- Disclaimer alert -->
+                <eui-alert euiAlertMuted euiWarning>
+                    Disclaimer: The European Commission is not responsible for the content of questionnaires created using the CAMSS Incompatibility Scenario...
+                </eui-alert>
+                <br>
+            </div>
+
+            <!--
+            Action buttons:
+            - "New Incompatibility Assessment" starts a fresh workflow.
+            - "Compare" expects two existing JSON exports.
+            - Both actions keep the user within the same app shell.
+            - The choice determines which wizard path is initialized.
+            -->
+            <!-- Button group to choose between starting a new assessment or comparing assessments -->
+            <eui-button-group isRadioButtons class="eui-u-mb-xl" style="padding: 0;">
+                <button euiButton euiPrimary class="eui-u-mr-s" id="1" (click)="onStartAssessment()"> New Incompatibility Assessment</button>
+                <button euiButton euiSecondary id="2" (click)="onCompare()"> Compare incompatibility assessments</button>
+            </eui-button-group>
+            <p style="padding: 0">
+                <!-- Instruction explaining the purpose of the button choice -->
+                Please select whether you want to start a new incompatibility assessment or to compare different incompatibility assessments already performed previously
+            </p>
+
+            <!-- Information card with detailed guidance for users -->
+            <eui-card>
+                <eui-card-header>
+                    <eui-card-header-title>Information</eui-card-header-title>
+                </eui-card-header>
+                <eui-card-content>
+                    <p>Before starting a new assessment, please read the following information:</p>
+                    <p>For users (assessors) to answer the questions effectively, the following recommendations are highly beneficial:</p>
+
+                    <!-- Ordered list with step-by-step recommendations -->
+                    <ol>
+                        <li style="text-align: justify;">Thoroughly study the specification intended for integration into the SBB and AS-IS environments.</li>
+                        <li style="text-align: justify;">Verify the existence of a CSSV description for the specification. If unavailable, create a description using the CSSV as a guide.</li>
+                        <li style="text-align: justify;">Determine if the specification has undergone an EIF Scenario assessment. This assessment can provide valuable insights into the specification and how to address incompatibility questions.</li>
+                        <li style="text-align: justify;">Carefully read each question and analyze how integrating the specification might impact the aspects mentioned. If necessary, consult the Archimate EIRA model...</li>
+                        <li style="text-align: justify;">Recognize that the negative effects of a specification on an interoperability enabler can often be mitigated through adaptation, specialization, customization, or data/functionality transformation...</li>
+                        <li style="text-align: justify;">Acknowledge that incorporating the specification might offer positive aspects that further justify its integration...</li>
+                        <li style="text-align: justify;">Regardless of the answer to the first question (YES/NO/NOT APPLICABLE), provide additional details whenever possible...</li>
+                        <li style="text-align: justify;">Formulate a final recommendation, specifying whether or not the specification should be integrated.</li>
+                    </ol>
+                </eui-card-content>
+            </eui-card>
+        </div>
+    </eui-page-content>
+</eui-page>

@@ -1,0 +1,182 @@
+<!--
+Starting step template
+1. Progress bar showing the assessment start step.
+2. Explanation of the assessment scope and next actions.
+3. Buttons to begin with views or dimensions.
+4. Navigation controls to return to previous step.
+
+Bindings and actions:
+- `(click)` handlers select the workflow path.
+- `onNavigateBack()` returns to environment information.
+-->
+<!--
+Starting template map
+1. Progress bar and header.
+2. Form fields for assessment metadata.
+3. Interoperability mode selection (views vs dimensions).
+4. Navigation actions to proceed.
+-->
+<eui-page>
+    <!-- Main content page for the "Assessment Description" step -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Progress bar indicating the current step -->
+            <app-progress-bar [currentStepName]="'Assessment Description'"></app-progress-bar>
+        </div>
+
+        <div class="col-11">
+            <!-- Back navigation button -->
+            <button euiButton euiSecondary (click)="goBack()" class="eui-u-mb-m">
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <!--
+            Assessment description tips:
+            - Keep the justification concise but specific.
+            - Mention the environment or system boundaries.
+            - Explain why the candidate specification is needed.
+            - Include any regulatory or policy drivers if relevant.
+            - The description appears in exports and reports.
+
+            Metadata tips:
+            - Name and organisation are optional but useful.
+            - Email is validated to prevent typos.
+            - These fields can be left blank if anonymity is required.
+
+            Mode selection:
+            - "Views" aligns with EIRA interoperability views.
+            - "Dimensions" aligns with structural/behavioural/governance.
+            - The choice affects the criteria questions that follow.
+            - You can return here to change the selection.
+            -->
+            <!-- Instruction paragraph -->
+            <p>Please complete this section providing information for the performance of the incompatibility assessment.</p>
+        </div>
+
+        <div class="col-11">
+            <!-- Card container for assessment description form -->
+            <eui-card>
+                <eui-card-header>
+                    <eui-card-header-title>Start CAMSS Incompatibility Assessment</eui-card-header-title>
+                </eui-card-header>
+
+                <eui-card-content>
+                    <!-- Form group binding with reactive form -->
+                    <form [formGroup]="checkoutForm">
+                        <div class="container">
+
+                            <!--
+                            Form guidance:
+                            - Candidate specification is prefilled from the information step.
+                            - Assessment justification is mandatory to proceed.
+                            - Optional metadata helps with reporting and traceability.
+                            - Email uses built-in validation to avoid invalid formats.
+
+                            Workflow choice:
+                            - Users select between "views" and "dimensions".
+                            - The selection controls which questions appear next.
+                            - The choice is saved in session storage immediately.
+                            -->
+                            <!-- Description of assessment goal -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <p>
+                                        The goal of the CAMSS incompatibility assessment is to determine whether integrating a specification/standard into an existing environment (AS-IS environment) could potentially disrupt the environment's interoperability with other solutions it exchanges data and information with...
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Input: Candidate new specification -->
+                            <div class="row" style="margin-bottom: 10px;">
+                                <div class="col-12">
+                                    <div euiInputGroup>
+                                        <label euiLabel for="input_newCandidateSpecification"><strong>Candidate new specification</strong></label>
+                                        <input euiInputText id="input_newCandidateSpecification" formControlName="newCandidateSpecification" value="Type your name here"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Input: Assessment justification -->
+                            <div class="row" style="margin-bottom: 10px;">
+                                <div class="col-12">
+                                    <div euiInputGroup>
+                                        <label euiLabel for="input_assessmentDescription"><strong>Assessment Justification *</strong></label>
+                                        <input euiInputText id="input_assessmentDescription" formControlName="assessmentDescription" required 
+                                               euiTooltip="A description of the need for this incompatibility assessment must be provided here."
+                                               placeholder="Type your assessment justification here"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional user information -->
+                            <div class="row" >
+                                <div class="col-12" *ngFor="let field of ['name', 'organisation', 'email'] " style="margin-bottom: 10px;">
+                                    <div euiInputGroup>
+                                        <label euiLabel [for]="'input_' + field"><strong>{{ field | titlecase }}</strong></label>
+                                        <input euiInputText [id]="'input_' + field" formControlName="{{field}}" placeholder="Type your {{field}} here"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Disclaimer alert -->
+                            <div class="row" style="margin-bottom: 10px;">
+                                <div class="col-12">
+                                    <eui-alert euiAlertMuted euiWarning>
+                                        Disclaimer: This application does not store any information you enter.
+                                    </eui-alert>
+                                </div>
+                            </div>
+
+                            <!-- Assessment method selection -->
+                            <div class="row" style="margin-bottom: 10px;">
+                                <div class="col-12">
+                                    <p>Choose your assessment method:</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <!-- Radio button: Interoperability Views -->
+                                    <div class="eui-u-flex eui-u-mb-s">
+                                        <input type="radio" euiInputRadio euiPrimary id="views" name="interoperability" value="views" formControlName="interoperability" checked>
+                                        <label euiLabel for="views" style="margin-left: 5px">Interoperability Views</label>
+                                        <button type="button" class="eui-u-cursor-help" (click)="openWithService()" aria-haspopup="dialog" aria-label="Information about Interoperability Views" style="margin-left: 5px; border: none; background-color: transparent;">
+                                            <eui-icon-svg icon="eui-ecl-information" set="eui" size="s"></eui-icon-svg>
+                                        </button>
+                                    </div>
+
+                                    <!-- Radio button: Interoperability Dimensions -->
+                                    <div class="eui-u-flex eui-u-mb-s">
+                                        <input type="radio" euiInputRadio euiPrimary id="dimensions" name="interoperability" value="dimensions" formControlName="interoperability">
+                                        <label euiLabel for="dimensions" style="margin-left: 5px">Interoperability Dimensions</label>
+                                        <button type="button" class="eui-u-cursor-help" (click)="popUpInterDimensionsInfo()" aria-haspopup="dialog" aria-label="Information about Interoperability Dimensions" style="margin-left: 5px; border: none; background-color: transparent;">
+                                            <eui-icon-svg icon="eui-ecl-information" set="eui" size="s"></eui-icon-svg>
+                                        </button>
+                                    </div>
+
+                                    <!-- Example dialog for additional information -->
+                                    <eui-dialog #dialog [title]="'Dialog title'">
+                                        Dialog content with <a href="www.google.com">link</a>
+                                    </eui-dialog>
+                                </div>
+                            </div>
+
+                            <!-- Card footer: Start button -->
+                            <eui-card-footer>
+                                <eui-card-footer-action-buttons>
+                                    <div class="eui-u-flex eui-u-flex-wrap eui-align-items-center eui-justify-content-center">
+                                        <button euiButton type="button" class="eui-u-mr-s eui-u-mb-s" euiPrimary [disabled]="checkoutForm.invalid" (click)="setData()">Start</button> 
+                                    </div>
+                                </eui-card-footer-action-buttons>
+                            </eui-card-footer>
+
+                        </div>
+                    </form>
+                </eui-card-content>
+            </eui-card>
+        </div>
+
+    </eui-page-content>
+</eui-page>

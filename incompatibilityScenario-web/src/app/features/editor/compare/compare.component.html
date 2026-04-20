@@ -1,0 +1,123 @@
+<!--
+Comparison setup template
+1. Progress bar indicating comparison step.
+2. Explanation of what will be compared.
+3. Upload or selection controls for the second assessment.
+4. Actions to continue to the results summary.
+
+Bindings and events:
+- `secondAssessment` state controls visibility of comparison actions.
+- `(change)` file input loads the comparison assessment.
+- `(click)` continues to the summary results view.
+-->
+<!--
+Compare template map
+1. Progress bar and header.
+2. File upload inputs for two assessments.
+3. Status messaging and validation feedback.
+4. Navigation actions (Back/Next).
+-->
+<eui-page>
+    <!-- Main page container using EUI's page layout -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Content area with flex display and vertical centering -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Progress bar container -->
+            <app-progress-bar [currentStepName]="'Assessment Comparison'"></app-progress-bar>
+            <!-- Custom progress bar component showing current step -->
+        </div>
+
+        <div class="col-11">
+            <!-- Navigation button to go back to the previous page -->
+            <button euiButton euiSecondary (click)="onNavigateBack()" class="eui-u-mb-m">
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <!--
+            Upload guidance:
+            - Both files must be valid JSON exports from the app.
+            - File 1 populates the primary assessment.
+            - File 2 populates the comparison assessment.
+            - "Next" remains disabled until both uploads succeed.
+            - The component validates view/dimension alignment.
+            -->
+            <eui-card>
+                <!-- Card container for assessment comparison -->
+                <eui-card-header>
+                    <eui-card-header-title>
+                        Compare the assesment
+                        <!-- Title of the card -->
+                    </eui-card-header-title>
+                </eui-card-header>
+
+                <eui-card-content>
+                    <div class="col-11">
+                        <div class="container">
+                            <!-- Upload section for the first assessment -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <!-- File 1 is treated as the primary assessment baseline. -->
+                                    <p>Please upload the JSON file with the first assessment to compare</p>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-2">
+                                    <!-- Hidden file input for first file -->
+                                    <input #file1Input hidden="true" onClick="this.value=null" (change)="uploadFile1($event)" type="file" />
+                                    <!-- Trigger file input via button -->
+                                    <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="file1Input.click()">
+                                        Select file 1 to upload
+                                    </button>
+                                </div>
+
+                                <div class="col-10" *ngIf="this.isFile1success">
+                                    <!-- Display success message if first file is uploaded -->
+                                    <p>File upload success</p>
+                                </div>
+                            </div>
+
+                            <!-- Upload section for the second assessment -->
+                            <!--
+                            File 2 represents the comparison target.
+                            -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <!-- Second upload requires a JSON export from the app. -->
+                                    <p>Please upload the JSON file with the second assessment to compare</p>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-2">
+                                    <!-- Hidden file input for second file -->
+                                    <input #file2Input hidden="true" onClick="this.value=null" (change)="uploadFile2($event)" type="file" />
+                                    <!-- Trigger file input via button -->
+                                    <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="file2Input.click()">
+                                        Select file 2 to upload
+                                    </button>
+                                </div>
+
+                                <div class="col-10" *ngIf="this.isFile2success">
+                                    <!-- Display success message if second file is uploaded -->
+                                    <p>File upload success</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <eui-card-footer>
+                        <eui-card-footer-action-buttons>
+                            <div class="row">
+                                <!-- Next button is enabled only if both files are uploaded -->
+                                <button euiButton [disabled]="isButtonDisabled" euiPrimary (click)="onNextPressed()">Next</button>
+                            </div>
+                        </eui-card-footer-action-buttons>
+                    </eui-card-footer>
+                </eui-card-content>
+            </eui-card>
+        </div>
+    </eui-page-content>
+</eui-page>

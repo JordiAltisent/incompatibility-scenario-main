@@ -1,0 +1,30 @@
+{
+    "/api": {
+        "target": "http://127.0.0.1:8080",
+        "secure": false
+    },
+    "/api/users": {
+        "target": "http://127.0.0.1:8080",
+        "secure": false,
+        "changeOrigin": true,
+		"logLevel": "debug"
+    },
+    "/update-assessment": {
+        "target": "http://127.0.0.1:8080",
+        "secure": false,
+        "changeOrigin": true,
+		"logLevel": "debug"
+    },
+    "/sbb": {
+        "target": "http://127.0.0.1:8080",
+        "secure": false,
+        "changeOrigin": true,
+		"logLevel": "debug"
+    },
+    "/assessment": {
+        "target": "http://127.0.0.1:8080",
+        "secure": false,
+        "changeOrigin": true,
+		"logLevel": "debug"
+    }
+}

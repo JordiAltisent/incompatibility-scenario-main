@@ -1,0 +1,9 @@
+{
+    "views" : [
+        { "name" : "Legal Interoperability" },
+        { "name" : "Organisational Interoperability" },
+        { "name" : "Semantic Interoperability" },
+        { "name" : "Technical-Application Interoperability" },
+        { "name" : "Technical-Infrastructure Interoperability" }
+    ]
+}

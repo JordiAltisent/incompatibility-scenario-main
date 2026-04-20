@@ -1,0 +1,64 @@
+/* Estilo para las preguntas faltantes en el modal */
+.missing-question-item {
+    cursor: pointer;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #d3d3d3;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    background-color: #f9f9f9;
+}
+
+.missing-question-item:hover {
+    background-color: #f0f0f0;
+    border-color: #999;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.question-title {
+    margin: 0 0 8px 0;
+    font-weight: 500;
+    color: #333;
+}
+
+.navigate-hint {
+    font-size: 12px;
+    color: #666;
+    margin-top: 8px;
+    font-style: italic;
+}
+
+.missing-questions-tabs {
+    margin: 16px 0;
+}
+
+.missing-questions-tabs eui-tab-content {
+    padding: 16px 0;
+}
+
+#eui-tabs eui-card.highlight {
+    animation: highlightQuestion 2s ease-in-out;
+}
+
+@keyframes highlightQuestion {
+    0% {
+        background-color: #fff3cd;
+        box-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+    }
+    50% {
+        background-color: #fff3cd;
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.8);
+    }
+    100% {
+        background-color: transparent;
+        box-shadow: none;
+    }
+}
+
+eui-card {
+    transition: all 0.3s ease;
+}
+
+eui-card:focus-within {
+    box-shadow: 0 0 15px rgba(0, 107, 179, 0.3);
+}

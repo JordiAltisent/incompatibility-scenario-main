@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Maven Project Object Model definition -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<!-- POM model version -->
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Spring Boot parent POM: provides dependency and plugin management -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.2.1</version>
+		<relativePath /> <!-- Lookup parent from repository -->
+	</parent>
+
+	<!-- Project coordinates -->
+	<groupId>com.nttdata</groupId>
+	<artifactId>incompatibilityScenario-rest</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+
+	<!-- Project metadata -->
+	<name>incompatibilityScenario-rest</name>
+	<description>Backend&apos;s incompatibility scenario</description>
+
+	<!-- Global properties used across the build -->
+	<properties>
+		<!-- Java version used for compilation -->
+		<java.version>17</java.version>
+
+		<!-- JaCoCo code coverage plugin version -->
+		<jacoco.version>0.8.11</jacoco.version>
+	</properties>
+
+	<!-- Project dependencies -->
+	<dependencies>
+
+		<!-- Spring Boot Web starter: REST APIs, embedded Tomcat, MVC -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!-- Core Spring Boot starter: auto-configuration, logging, etc. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+
+		<!-- Testing starter: JUnit, Mockito, Spring Test -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- OpenAPI / Swagger UI for API documentation -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.0.3</version>
+		</dependency>
+
+		<!-- Apache Commons IO utilities for file handling -->
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>2.6</version>
+		</dependency>
+
+	</dependencies>
+
+	<!-- Build configuration -->
+	<build>
+		<plugins>
+
+			<!-- Spring Boot Maven plugin: packaging & running the app -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+
+			<!-- JaCoCo plugin: code coverage reports -->
+			<plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+
+                <executions>
+
+                    <!-- Attaches JaCoCo agent during test phase -->
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+
+                    <!-- Generates coverage report after tests -->
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+
+                    <!-- Aggregated report in XML & HTML formats -->
+                    <execution>
+                        <id>report-aggregate</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <formats>
+                                <format>XML</format>
+                                <format>HTML</format>
+                            </formats>
+                        </configuration>
+                    </execution>
+
+                </executions>
+            </plugin>
+
+		</plugins>
+	</build>
+
+</project>

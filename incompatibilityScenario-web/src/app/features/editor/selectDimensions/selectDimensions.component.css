@@ -1,0 +1,23 @@
+.dimensionListContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.dimensionContainer {
+    display: flex;
+    flex-direction: column;
+    justify-items: center;
+    gap: 10px;
+}
+
+.dimensionName {
+    font-size: large;
+}
+
+.viewListContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}

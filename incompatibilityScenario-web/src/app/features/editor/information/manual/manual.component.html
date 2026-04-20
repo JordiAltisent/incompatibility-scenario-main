@@ -1,0 +1,225 @@
+<!--
+Manual environment input template
+1. Progress bar and navigation back to environment info.
+2. Forms for manual entry of SBBs and specifications.
+3. Actions to add rows to current and candidate lists.
+4. Summary tables that reflect the manual entries.
+5. Navigation to proceed once required data is provided.
+
+Key bindings and actions:
+- `rieSbbs`, `rieSpecifications`, `candidateSbbs`, `candidateSpecifications`.
+- `(click)` handlers add/remove rows and save data.
+- Validation ensures at least one row exists before continuing.
+
+Display notes:
+- Tables render the in-memory lists so users can verify input.
+- The "candidate" row selection is mutually exclusive.
+- Input placeholders are designed to encourage consistent naming.
+- Removing a row immediately updates the in-memory list.
+
+Section map:
+- Current environment table with add/remove actions.
+- Candidate specification section with a single selection.
+- Summary list for final verification.
+- Navigation buttons to proceed or go back.
+
+Validation hints:
+- At least one current environment row is expected.
+- A candidate specification should be selected before continuing.
+-->
+<!--
+Manual entry template map
+1. Progress bar and header.
+2. Editable table of SBBs and specifications.
+3. Candidate specification selection and validation.
+4. Navigation actions (Back/Next).
+-->
+<eui-page>
+    <!-- Main container for the page using EUI's page layout -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Content section is a flex container with vertical centering -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Top section containing the progress bar -->
+            <!-- Indicates the current step in the workflow: "Environment Information" -->
+            <app-progress-bar [currentStepName]="'Environment Information'"></app-progress-bar>
+        </div>
+
+        <div class="col-11">
+            <!-- Back navigation button to return to the previous component/step -->
+            <button euiButton euiSecondary (click)="onNavigateBack()" class="eui-u-mb-m">
+                <!-- Icon for back navigation -->
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <div class="container col-md-12">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Main card for manually creating the assessment -->
+                        <eui-card>
+
+                            <!-- Card header: title and subtitle with instructions -->
+                            <eui-card-header>
+                                <eui-card-header-title>
+                                    Create the assessment manually
+                                </eui-card-header-title>
+                                <eui-card-header-subtitle>
+                                    <!-- Instructions guiding the user through the assessment input -->
+                                    In this page, you can describe your environment and also the specification that is to be assessed. 
+                                    <ul>
+                                        <li>First section: add as many elements to your current environment.</li>
+                                        <li>Second section: add the specification that will be assessed, associated with the relevant SBB.</li>
+                                    </ul>
+                                </eui-card-header-subtitle>
+                            </eui-card-header>
+
+                            <eui-card-content>
+                                <!-- Section: Current environment with existing SBBs and specifications -->
+                                <div class="row eui-u-mt-l">
+                                    <p><strong>Current environment with the existing specifications</strong></p>
+                                </div>
+
+                                <!--
+                                Current environment inputs:
+                                - Add each SBB and its existing specification.
+                                - Use consistent names to ease later comparisons.
+                                - Rows can be removed to correct mistakes.
+                                -->
+                                <div class="row">
+                                    <p>
+                                        This section corresponds to your current environment.
+                                        Complete it with existing Solution Building Blocks (SBBs) and existing specifications.
+                                    </p>
+                                </div>
+
+                                <div class="separator eui-u-mb-m"></div>
+
+                                <!-- Table headers for SBBs and existing specifications -->
+                                <div class="row">
+                                    <div class="col-md-6 eui-u-inline-flex eui-u-flex-justify-content-center">
+                                        <p><strong>SBB (Solution Building Block)</strong></p>
+                                    </div>
+                                    <div class="col-md-6 eui-u-inline-flex eui-u-flex-justify-content-center">
+                                        <p><strong>Existing specifications</strong></p>
+                                    </div>
+                                </div>
+
+                                <!-- List of environment rows with inputs -->
+                                <div *ngFor="let row of environmentRows; trackBy: trackByRowId" class="row eui-u-mb-m">
+                                    <!-- Input for SBB name -->
+                                    <div class="col-md-6 eui-u-inline-flex eui-u-flex-justify-content-center eui-u-pl-l">
+                                        <div euiInputGroup class="col-md-12 eui-u-inline-flex eui-u-flex-justify-content-center eui-u-align-items-center">
+                                            <input euiInputText 
+                                                [(ngModel)]="row.sbb"
+                                                placeholder="SBB (Solution Building Block)" />
+                                        </div>
+                                    </div>
+
+                                    <!-- Input for existing specifications -->
+                                    <div class="col-md-6 eui-u-inline-flex eui-u-flex-justify-content-center eui-u-align-items-center">
+                                        <div euiInputGroup class="col-md-11 eui-u-inline-flex eui-u-flex-justify-content-center eui-u-align-items-center">
+                                            <input euiInputText 
+                                                [(ngModel)]="row.existingSpecification"
+                                                placeholder="Optional: Insert existing specification" />
+                                        </div>
+
+                                        <!-- Remove button for this row -->
+                                        <button 
+                                            class="eui-u-inline-flex eui-u-flex-justify-content-end eui-u-mr-xs remove-button"
+                                            type="button"
+                                            aria-label="Remove environment"
+                                            (click)="removeEnvironmentRow(row.id)">
+                                            <eui-icon-svg icon="eui-close" set="eui" size="l" fillColor="danger-100"></eui-icon-svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Button to add a new environment row (SBB + existing specifications) -->
+                                <div class="row eui-u-mb-xl">
+                                    <div class="col-md-12 eui-u-inline-flex eui-u-flex-justify-content-center">
+                                        <button euiButton euiPrimary (click)="addEnvironmentRow()">
+                                            Add SBB
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Section: Candidate new specification -->
+                                <div class="row eui-u-mt-xl">
+                                    <p><strong>Candidate new specification</strong></p>
+                                </div>
+
+                                <!--
+                                Candidate selection:
+                                - Choose exactly one row as the candidate.
+                                - Only the selected row allows a new specification value.
+                                - The chosen value becomes `newSpecification` in storage.
+                                -->
+                                <div class="row">
+                                    <p>
+                                        Add the new candidate specification to be assessed in your current environment.
+                                        This will represent the "To-Be" scenario in comparison to the current environment.
+                                    </p>
+                                </div>
+
+                                <div class="separator eui-u-mb-xl"></div>
+
+                                <!-- Table headers for candidate specification assignment -->
+                                <div class="row eui-u-mt-m text-center">
+                                    <div class="col-md-1 eui-u-inline-flex eui-u-flex-justify-content-center"><p><strong>Select</strong></p></div>
+                                    <div class="col-md-3 eui-u-inline-flex eui-u-flex-justify-content-center"><p><strong>SBB (Solution Building Block)</strong></p></div>
+                                    <div class="col-md-4 eui-u-inline-flex eui-u-flex-justify-content-center"><p><strong>Existing specifications</strong></p></div>
+                                    <div class="col-md-4 eui-u-inline-flex eui-u-flex-justify-content-center"><p><strong>New candidate specification*</strong></p></div>
+                                </div>
+
+                                <!-- Candidate specification input rows -->
+                                <div *ngFor="let row of environmentRows; trackBy: trackByRowId" class="row eui-u-mb-m align-items-center">
+                                    <!-- Radio button to select which row the new candidate applies to -->
+                                    <div class="col-md-1 eui-u-inline-flex eui-u-flex-justify-content-center">
+                                        <input type="radio"
+                                            name="candidateSelector"
+                                            (change)="selectRowForCandidate(row)"
+                                            [checked]="row.selectedForCandidate" />
+                                    </div>
+
+                                    <!-- Input fields for SBB, existing spec, and new candidate -->
+                                    <div class="col-md-3">
+                                        <input euiInputText 
+                                            [(ngModel)]="row.sbb"
+                                            (ngModelChange)="saveToLocalStorage()"
+                                            placeholder="SBB (Solution Building Block)" />
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <input euiInputText 
+                                            [(ngModel)]="row.existingSpecification"
+                                            (ngModelChange)="saveToLocalStorage()"
+                                            placeholder="Optional: Insert existing specification" />
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <input euiInputText
+                                            [(ngModel)]="row.newCandidateSpecification"
+                                            (ngModelChange)="saveToLocalStorage()"
+                                            [disabled]="!row.selectedForCandidate"
+                                            placeholder="Insert new candidate specification" />
+                                    </div>
+                                </div>
+
+                            </eui-card-content>
+
+                            <!-- Card footer with action button -->
+                            <eui-card-footer>
+                                <eui-card-footer-action-buttons>
+                                    <!-- Next button: disabled if required fields are not filled -->
+                                    <button euiButton euiPrimary (click)="onSend()" [disabled]="isNextButtonDisabled()">Next</button>
+                                </eui-card-footer-action-buttons>
+                            </eui-card-footer>
+
+                        </eui-card>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </eui-page-content>
+</eui-page>

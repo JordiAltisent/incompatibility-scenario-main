@@ -1,0 +1,195 @@
+<!--
+Criteria selection template
+1. Progress bar indicating the criteria step.
+2. Guidance text for selecting applicable criteria.
+3. Table of criteria with toggles or inputs for inclusion.
+4. Navigation to proceed after selection.
+
+Bindings and events:
+- `criteriaList` supplies the table rows.
+- `(click)` or `(change)` handlers update selected criteria.
+- `onNavigateBack()` and `onNavigateNext()` control flow.
+
+Accessibility notes:
+- Table headers and labels provide clear context for screen readers.
+- Questions may include justifications that become required based on answers.
+- Tabs indicate progress across each view or dimension.
+- The final tab enables the "Finish" action.
+
+Validation cues:
+- Missing answers are summarized in a dialog.
+- Required inputs are marked in the UI.
+- The form is persisted on each navigation step.
+-->
+<!--
+Criteria template map
+1. Progress bar and header.
+2. Tabbed question groups by view/dimension.
+3. Answer selection and justification fields.
+4. Validation dialog listing missing questions.
+5. Navigation actions (Previous/Next/Finish).
+-->
+<eui-page>
+    <!-- Main container for the page using EUI's page layout system -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+        <!-- Content area with flex display and vertical alignment centered -->
+
+        <div class="row col-11 eui-u-mb-xl">
+            <!-- Progress bar section at the top -->
+            <!-- Displays the current step in the assessment workflow -->
+            <app-progress-bar [currentStepName]="'Assessment Criteria'"></app-progress-bar>
+        </div>
+
+        <div class="col-11">
+            <!-- Navigation button to go back to the previous step/component -->
+            <button euiButton euiSecondary class="eui-u-mb-m" (click)="previousComponent()">
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <!-- Introduction text for the assessment section -->
+            <p>
+                This section presents a comprehensive questionnaire designed to assess the 
+                incompatibility or non-incompatible result of the new specification 
+                "<strong>{{newSpecification}}</strong>".
+            </p>
+        </div>
+
+        <!-- Footer buttons template used both at top and bottom of the form -->
+        <ng-template #footerButtons>
+            <div class="row">
+                <div class="col-md-6 col-sm-12">
+                    <!-- Save/export button: allows user to download the assessment as JSON -->
+                    <button euiButton class="eui-u-mr-s eui-u-mb-s" euiPrimary (click)="download()">Save file</button>
+                </div>
+                <div class="col-md-6 col-sm-12 eui-u-text-right">
+                    <!-- Navigation buttons -->
+                    <!-- 'Next' is displayed only if not the last tab -->
+                    <button euiButton *ngIf="isNextVisible" class="eui-u-ml-m eui-u-mb-s" euiPrimary (click)="next()">Next</button>
+                    <!-- 'Finish' button appears only on the last tab -->
+                    <button euiButton *ngIf="isFinishVisible" class="eui-u-ml-m eui-u-mb-s" euiPrimary (click)="finish()">Finish</button>
+                </div>
+            </div>
+        </ng-template>
+
+        <div class="col-11">
+            <!-- Insert top footer buttons for convenience -->
+            <ng-container *ngTemplateOutlet="footerButtons"></ng-container>
+
+            <!-- Tabs component for all selected interop/dimensions -->
+            <eui-tabs-v2 #euiTabs (tabActivate)="onTabActivated($event)">
+                <!-- Loop through all active interop/dimension objects -->
+                @for (interoperability of activeInteroperabilityOrDimensionList; let i = $index; track interoperability.id) {
+                    <eui-tab-v2>
+                        <!-- Tab header shows the name of the interoperability/dimension -->
+                        <eui-tab-v2-header>
+                            <eui-label>{{ interoperability.name }}</eui-label>
+                        </eui-tab-v2-header>
+
+                        <!-- Tab body contains description and questions for this section -->
+                        <eui-tab-v2-body>
+                            <!-- Optional description of the current interoperability/dimension -->
+                            <p>{{ interoperability.description }}</p>
+
+                            <!-- Loop through each question inside this interoperability/dimension -->
+                            @for (question of interoperability.questions; let qIndex = $index; track question.id) {
+                            <eui-card class="eui-u-mb-l" [id]="'question_' + interoperability.id + '_' + question.id">
+                                <eui-card-content>
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col-12 eui-u-mb-m">
+                                                <!-- Display the question text prominently -->
+                                                <strong>{{ question.text }}</strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <!-- Render each possible answer as a radio button -->
+                                            @for (answer of question.possibleAnswers; track answer.id) {
+                                            <div class="row eui-u-mb-s">
+                                                <div class="col-12">
+                                                    <input
+                                                        type="radio"
+                                                        euiInputRadio
+                                                        [id]="answer.id + '_' + interoperability.id + '_' + question.id"
+                                                        [value]="answer.value"
+                                                        [name]="'question_' + interoperability.id + '_' + question.id"
+                                                        (change)="onAnswerSelected(interoperability.id, question.id, answer)"
+                                                        [checked]="getSelectedAnswerControl(interoperability.id, question.id).value === answer.value"
+                                                    />
+                                                    <label class="eui-u-ml-s" style="font-size: 15px;" euiLabel [for]="answer.id + '_' + interoperability.id + '_' + question.id">
+                                                        {{ answer.text }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            }
+                                        </div>
+
+                                        <div class="row">
+                                            <!-- Justification input for the user's answer -->
+                                            <div class="col-12">
+                                                <label euiLabel for="justification_{{ interoperability.id }}_{{ question.id }}" style="margin-top: 1rem;">
+                                                    <strong>Justification:</strong>
+                                                </label>
+                                                <input
+                                                    euiInputText
+                                                    placeholder="Write your answer justification here..."
+                                                    style="margin-top: 1rem; display: flex; justify-content: start; align-items: start;"
+                                                    [formControl]="getJustificationControl(interoperability.id, question.id)"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </eui-card-content>
+                            </eui-card>
+                            }
+                        </eui-tab-v2-body>
+                    </eui-tab-v2>
+                }
+            </eui-tabs-v2>
+
+            <!-- Insert bottom footer buttons for convenience -->
+            <ng-container *ngTemplateOutlet="footerButtons"></ng-container>
+
+            <!-- Dialog for missing questions validation -->
+            <eui-dialog #dialog [title]="'Validation error'" [hasDismissButton]="false" acceptLabel="OK">
+                <p class="eui-u-text-paragraph">
+                    The assessment cannot be continued due to missing questions. Click on any question below to navigate directly to it.
+                </p>
+
+                <eui-tabs-v2 #euiTabs>
+                    <!-- Loop through all interops/dimensions to show missing questions -->
+                    @for (interoperability of activeInteroperabilityOrDimensionList; track interoperability.id) {
+                        @if (getMissingQuestionsByInteroperability(interoperability).length > 0) {
+                        <eui-tab-v2>
+                            <!-- Header shows interoperability/dimension name -->
+                            <eui-tab-v2-header>
+                                <eui-label>{{ interoperability.name }}</eui-label>
+                            </eui-tab-v2-header>
+
+                            <!-- Body lists all missing questions for this tab -->
+                            <eui-tab-v2-body>
+                                @for (question of getMissingQuestionsByInteroperability(interoperability); track question.id) {
+                                    <div class="missing-question-item" 
+                                        (click)="goToMissingQuestion(question)"
+                                        (keydown.enter)="goToMissingQuestion(question)">
+                                        <!-- Optional disclaimer if question has restrictions -->
+                                        @if (question.disclaimer) {
+                                            <eui-alert euiAlertMuted euiWarning>
+                                                Disclaimer: In an assessment impacts value only can be 'none' with effort value 'low'.
+                                            </eui-alert>
+                                        }
+                                        <p>Question number: {{ question.questionId + 1 }}</p>
+                                        <p><strong>{{ question.questionText }}</strong></p>
+                                        <p class="navigate-hint">Click to navigate →</p>
+                                    </div>
+                                }
+                            </eui-tab-v2-body>
+                        </eui-tab-v2>
+                        }
+                    }
+                </eui-tabs-v2>
+            </eui-dialog>
+        </div>
+    </eui-page-content>
+</eui-page>

@@ -1,0 +1,322 @@
+<!--
+Summary results template map
+1. Header and progress bar for the current step.
+2. Intro text (single assessment vs comparison).
+3. Loading card while results are computed.
+4. Main results card with download actions and result tables.
+5. Legend card with the interpretation ranges and chart canvas.
+6. Adjustment dialog for manual result changes.
+
+Key bindings and conditions:
+- `loading` toggles the blocking card vs results sections.
+- `secondAssessment` toggles comparison text and second table.
+- `isCompare` selects the correct PDF export action.
+- `assessment.resultList` feeds the primary results table.
+- `secondAssessment.resultList` feeds the comparison table.
+
+User actions:
+- `onPreviousPressed()` returns to the prior step.
+- `download(1|2)` exports the JSON assessment payload.
+- `exportPDFNewAssessment()` generates the single-assessment PDF.
+- `exportPDFCompare()` generates the comparison PDF.
+- `onRowEdit(row, 1|2)` opens the adjustment dialog.
+- `updateResult(label)` updates the selected result bucket.
+- `onConfirmNewResult()` commits a manual adjustment.
+
+Rendering notes:
+- Table layouts use `euiTableV2` for consistent responsive behavior.
+- The chart canvas is kept outside the table for clarity in exports.
+-->
+<eui-page>
+    <!-- Main page header -->
+    <eui-page-header label="Incompatibility assessment results"></eui-page-header>
+
+    <!-- Main page content with flex layout to center elements -->
+    <eui-page-content class="eui-u-display-flex" style="align-items: center;">
+
+        <!-- Progress bar indicating the current assessment step -->
+        <div class="row col-11 eui-u-mb-xl">
+            <app-progress-bar 
+                [currentStepName]="this.isComparingAssessments ? 'Assessment Comparison Results' : 'Assessment Results'">
+            </app-progress-bar>
+        </div>
+
+        <!-- Navigation button and section description -->
+        <div class="col-11">
+            <!-- Button to go back to the previous screen -->
+            <button euiButton euiSecondary (click)="onPreviousPressed()" class="eui-u-mb-m">
+                <eui-icon-svg icon="eui-arrow-back" set="eui" size="m" fillColor="grey-10" class="eui-u-mr-s"></eui-icon-svg>
+                Previous
+            </button>
+
+            <!-- Description for a single assessment -->
+            <p *ngIf="!(secondAssessment != null)">
+                This section shows the incompatibility assessment results for the specification 
+                <strong>{{assessment.newSpecification}}</strong>. 
+                The "Incompatibility" indicator measures whether the assessed specification 
+                <strong>{{assessment.newSpecification}}</strong> is incompatible or not according to the applicable criteria.
+            </p>
+
+            <!-- Description when comparing two assessments -->
+            <p *ngIf="secondAssessment != null">
+                This section shows the incompatibility assessment results for the specifications 
+                <strong>{{assessment.newSpecification}}</strong> and 
+                <strong>{{secondAssessment.newSpecification}}</strong>. 
+                The "Incompatibility" indicator measures whether the assessed specifications are incompatible or not according to the applicable criteria.
+            </p>
+        </div>
+
+        <!--
+        Results tables reference
+        - "Category" column shows the view/dimension name.
+        - "Incompatibility result" includes numeric % and label.
+        - "Actions" column opens the adjustment dialog.
+        - Table data is sourced from `assessment.resultList`.
+
+        Comparison mode notes
+        - When `secondAssessment` is present, two tables render.
+        - Each table is scoped to its corresponding assessment.
+        - Download buttons are duplicated to export each dataset.
+
+        Legend and chart
+        - The legend explains the numeric ranges and labels.
+        - The chart is rendered from the active result list.
+        - The canvas is also used as an image for PDF export.
+
+        Adjustment dialog
+        - Disabled until a justification is typed.
+        - Uses the dropdown to pick a new result bucket.
+        - The progress bar reflects the selected adjustment value.
+        - Confirmation persists the change into local storage.
+        -->
+        <!-- Loading state with content block disabled -->
+        <div class="col-11" *ngIf="loading">
+            <eui-block-content [isBlocked]="loading">
+                <eui-card class="eui-u-display-flex eui-u-mb-s">
+                    <eui-card-header>
+                        <eui-card-header-title>
+                            Loading
+                        </eui-card-header-title>
+                    </eui-card-header>
+                    <eui-card-content>
+                        Loading results, this process may take some time
+                    </eui-card-content>
+                </eui-card>
+            </eui-block-content>
+        </div>
+
+        <!-- Display results once loaded -->
+        <div class="col-11" *ngIf="!loading">
+
+        <!-- Main card for assessment results -->
+        <eui-card class="eui-u-display-flex eui-u-mb-s" *ngIf="assessment">
+            <!-- Result cards are shown only when a primary assessment is present. -->
+            <eui-card-header>
+                    <eui-card-header-title>
+                        Assessment results
+                    </eui-card-header-title>
+                    <eui-card-header-right-content>
+                        <!-- Conditional download buttons -->
+                        <button *ngIf="!(secondAssessment != null)" euiButton euiPrimary class="eui-u-mr-s" (click)="download(1)">Download JSON</button>
+                        <button euiButton euiPrimary (click)="exportPDFNewAssessment()" *ngIf="!this.isCompare">Download PDF</button>
+                        <button euiButton euiPrimary (click)="exportPDFCompare()" *ngIf="this.isCompare">Download PDF</button>
+                    </eui-card-header-right-content>
+                </eui-card-header>
+
+                <!-- First assessment results -->
+                <eui-card-content *ngIf="assessment">
+                    <div class="eui-u-flex eui-u-flex-justify-content-between eui-u-flex-wrap eui-u-mb-m" style="align-items: center;">
+                        <p>Assessment Outcome <strong>{{this.assessment.newSpecification}}</strong>: <strong>{{assessment.globalResult}}</strong></p>
+                        <!-- JSON download button if comparing -->
+                        <button *ngIf="secondAssessment != null" euiButton euiPrimary class="eui-u-mr-s" (click)="download(1)">Download JSON</button>
+                    </div>
+
+                    <!-- Table of results by category -->
+                    <div class="eui-table__scrollable-wrapper eui-u-flex" style="justify-content: center; align-items: center;">
+                        <table #myTable euiTableV2 euiTableV2Responsive isTableFixedLayout [data]="this.assessment.resultList">
+                            <!-- Table header -->
+                            <ng-template euiTemplate="header">
+                                <tr>
+                                    <th class="eui-u-text-center">Category</th>
+                                    <th class="eui-u-text-center">Incompatibility result</th>
+                                    <th class="eui-u-text-center">Actions</th>
+                                </tr>
+                            </ng-template>
+
+                            <!-- Table body with edit buttons -->
+                            <ng-template let-row euiTemplate="body">
+                                <tr>
+                                    <td class="eui-u-text-center" data-col-label="Category">{{ row.interoperabilityName }}</td>
+                                    <td class="eui-u-text-center" data-col-label="Incompatibility result">{{row.resultValue}}% - {{row.interoperabilityResult}} ({{ row.resultString }})</td>
+                                    <td class="eui-u-flex" data-col-label="Actions">
+                                        <div class="eui-u-flex" style="justify-content: center; align-items: center;">
+                                            <button euiButton euiBasicButton euiRounded euiIconButton euiPrimary euiSizeS euiTooltip="Edit" euiTooltipPrimary (click)="onRowEdit(row, 1)">
+                                                <eui-icon-svg icon="eui-pencil" aria-label="edit Icon"></eui-icon-svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </table>
+                    </div>
+                </eui-card-content>
+
+                <!-- Second assessment results (if present) -->
+                <eui-card-content *ngIf="secondAssessment != null">
+                    <div class="eui-u-flex eui-u-flex-justify-content-between eui-u-flex-wrap eui-u-mb-m" style="align-items: center;">
+                        <p>Assessment Outcome <strong>{{secondAssessment.newSpecification}}</strong>: <strong>{{secondAssessment.globalResult}}</strong></p>
+                        <button euiButton euiPrimary class="eui-u-mr-s" (click)="download(2)">Download JSON</button>
+                    </div>
+
+                    <!-- Table of the second assessment results -->
+                    <div class="eui-table__scrollable-wrapper eui-u-flex" style="justify-content: center; align-items: center;">
+                        <table #myTable euiTableV2 euiTableResponsive isTableFixedLayout [data]="secondAssessment.resultList">
+                            <ng-template euiTemplate="header">
+                                <tr>
+                                    <th class="eui-u-text-center">Category</th>
+                                    <th class="eui-u-text-center">Incompatibility result</th>
+                                    <th class="eui-u-text-center">Actions</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template let-row euiTemplate="body">
+                                <tr>
+                                    <td class="eui-u-text-center" data-col-label="Category">{{ row.interoperabilityName }}</td>
+                                    <td class="eui-u-text-center" data-col-label="Incompatibility result">{{row.resultValue}}% - {{ row.interoperabilityResult }} ({{ row.resultString }})</td>
+                                    <td class="eui-u-flex" data-col-label="Actions">
+                                        <div class="eui-u-flex" style="justify-content: center; align-items: center;">
+                                            <button euiButton euiBasicButton euiRounded euiIconButton euiPrimary euiSizeS euiTooltip="Edit" euiTooltipPrimary (click)="onRowEdit(row, 2)">
+                                                <eui-icon-svg icon="eui-pencil" aria-label="edit Icon"></eui-icon-svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </table>
+                    </div>
+                </eui-card-content>
+            </eui-card>
+        </div>
+
+        <!-- Card with the legend for results -->
+        <div class="col-11" *ngIf="!loading">
+            <!--
+            Legend details:
+            - "Ad-hoc" and "Opportunistic" are considered incompatible.
+            - "Essential" and "Sustainable" are transitional levels.
+            - "Seamless" indicates a non-incompatible outcome.
+            - The legend text mirrors the numeric score buckets.
+            - The chart provides a quick visual comparison by category.
+            -->
+            <eui-card>
+                <eui-card-header>
+                    <eui-card-header-title>
+                        Legend
+                    </eui-card-header-title>
+                    <eui-card-header-subtitle>
+                        <!-- Explanation of incompatibility ranges -->
+                        <p><strong>Incompatible</strong></p>
+                        <p><strong>0-20% Ad-hoc:</strong> Poor level of conformance with the environment.</p>
+                        <p><strong>20-40% Opportunistic:</strong> Fair level of conformance with the environment.</p>
+                        <p><strong>40-60% Essential:</strong> Essential level of conformance with the environment.</p>
+                        <p><strong>60-80% Sustainable:</strong> Good level of conformance with the environment.</p>
+                        <p><strong>Not Incompatible</strong></p>
+                        <p><strong>80-100% Seamless:</strong> Leading practice of conformance with the environment.</p>
+                    </eui-card-header-subtitle>
+                </eui-card-header>
+                <eui-card-content>
+                    <!-- Container for the chart -->
+                    <div class="container">
+                        <div class="col-6 offset-3">
+                            <canvas id="MyChart" style="max-width: 100%;"></canvas>
+                        </div>
+                    </div>
+                </eui-card-content>
+            </eui-card>
+        </div>
+    </eui-page-content>
+</eui-page>
+
+<!-- Dialog for adjusting incompatibility results -->
+<!--
+Adjustment dialog behavior:
+- Opens when a row is edited from any results table.
+- `activeCategory` shows the current row name.
+- `effortResult` shows the computed label before adjustments.
+- Textarea must be non-empty to enable the fieldset.
+- Dropdown updates the bar and result label in real time.
+- Confirm persists the change to storage and updates tables.
+
+Accessibility:
+- The dialog uses standard EUI controls for keyboard navigation.
+- Labels are placed before inputs for clarity.
+-->
+<eui-dialog #adjustementDialog
+    [title]="'Adjust incompatibility'"
+    acceptLabel="Confirm"
+    dismissLabel="Cancel"
+    (accept)="onConfirmNewResult()">
+
+    <!-- Active category info -->
+    <p>
+        <strong>{{activeCategory}}</strong>
+    </p>
+
+    <!-- Instructions to adjust the result -->
+    <p>If your organization has any exceptions that affect the incompatibility result, you can edit the result here:</p>
+    <p>Current answer: 
+        <eui-chip euiPrimary>{{effortResult}}</eui-chip>
+    </p>
+
+    <!-- Progress bar for the incompatibility status -->
+    <eui-progress-bar #progressBar
+        class="eui-u-mt-m"
+        label="Incompatibility Status"
+        [progress]="barProgress"
+        [euiVariant]="barVariant">
+    </eui-progress-bar>
+
+    <!-- Feedback message showing the current result -->
+    <eui-feedback-message class="eui-u-mb-m"><strong>{{ currentResult?.resultString }}</strong></eui-feedback-message>
+
+    <!-- Textarea to justify the adjustment -->
+    <div class="eui-u-flex eui-u-flex-justify-content-between eui-u-flex-wrap">
+        <label for="adjustmentJustification" class="eui-u-mb-s">Please, add the justification of the adjustment here:</label>
+        <textarea 
+            id="adjustmentJustification"
+            class="eui-u-mb-s" 
+            #changeTextArea 
+            euiTextArea 
+            [(ngModel)]="textAreaValue" 
+            name="story" 
+            rows="3" 
+            cols="33" 
+            placeholder="Justify the change here..." 
+            [isInvalid]="textAreaValue.length === 0">
+        </textarea>
+    </div>
+
+    <!-- Section to adjust the result only if a justification is provided -->
+    <fieldset [disabled]="textAreaValue.length === 0" class="eui-u-mt-m">
+        <legend class="eui-u-mb-s">Adjust the result</legend>
+        <div class="eui-u-flex eui-u-flex-justify-content-between eui-u-flex-wrap">
+            <p class="eui-u-mt-m">Adjusted result: 
+                <eui-chip euiPrimary>{{ currentResult?.resultValue }} - {{ currentResult?.resultString }}</eui-chip>
+            </p>
+
+            <!-- Dropdown to manually change the result -->
+            <eui-dropdown>
+                <button euiButton euiPrimary type="button">
+                    Change result
+                    <eui-icon-svg icon="eui-chevron-down" class="eui-u-ml-s"></eui-icon-svg>
+                </button>
+                <eui-dropdown-content>
+                    <button euiDropdownItem type="button" (click)="updateResult('Ad-hoc')">Ad-hoc</button>
+                    <button euiDropdownItem type="button" (click)="updateResult('Opportunistic')">Opportunistic</button>
+                    <button euiDropdownItem type="button" (click)="updateResult('Essential')">Essential</button>
+                    <button euiDropdownItem type="button" (click)="updateResult('Sustainable')">Sustainable</button>
+                    <button euiDropdownItem type="button" (click)="updateResult('Seamless')">Seamless</button>
+                </eui-dropdown-content>
+            </eui-dropdown>
+        </div>
+    </fieldset>
+</eui-dialog>
